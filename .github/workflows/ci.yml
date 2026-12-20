@@ -3,8 +3,8 @@
 # Runs on every push and pull request:
 #   1. composer validate + install (no --ignore-platform-reqs, ever)
 #   2. Laravel Pint in test mode (code style)
-#   3. Pest test suite against SQLite :memory: (see phpunit.xml)
-#   4. Vite production build (Tailwind 4 + Alpine + Chart.js)
+#   3. Node dependencies and Vite production build
+#   4. Pest test suite against SQLite :memory: (see phpunit.xml)
 #
 # Known status: the suite contains skipped route-contract tests for the
 # HTTP routes that have not landed yet (public menu/checkout, POS,
@@ -51,9 +51,6 @@ jobs:
       - name: Check code style (Pint)
         run: vendor/bin/pint --test
 
-      - name: Run the Pest test suite (SQLite in-memory)
-        run: vendor/bin/pest --colors=never
-
       - name: Set up Node 22
         uses: actions/setup-node@v4
         with:
@@ -65,3 +62,6 @@ jobs:
 
       - name: Build front-end assets
         run: npm run build
+
+      - name: Run the Pest test suite (SQLite in-memory)
+        run: vendor/bin/pest --colors=never
