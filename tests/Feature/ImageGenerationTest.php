@@ -150,6 +150,11 @@ test('generation produces four pending variants with real image bytes attached',
 test('generation is rate limited to ten runs per minute per admin', function (): void {
     requireGdWithAvif();
 
+    // Freeze time: ten real generations can take over a minute on a slow
+    // runner, which would let the 60-second rate-limit window expire
+    // before the eleventh run.
+    $this->travelTo(now());
+
     $item = studioItem();
     $admin = makeUser('admin');
     $service = imageStudioService();
