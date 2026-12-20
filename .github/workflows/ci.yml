@@ -1,0 +1,67 @@
+# PredictChain CI — Laravel 13 / PHP 8.4 / Node 22
+#
+# Runs on every push and pull request:
+#   1. composer validate + install (no --ignore-platform-reqs, ever)
+#   2. Laravel Pint in test mode (code style)
+#   3. Pest test suite against SQLite :memory: (see phpunit.xml)
+#   4. Vite production build (Tailwind 4 + Alpine + Chart.js)
+#
+# Known status: the suite contains skipped route-contract tests for the
+# HTTP routes that have not landed yet (public menu/checkout, POS,
+# kitchen, webhooks). Skipped tests are reported, not hidden — un-skip
+# them as the routes land. See tests/Pest.php for the contract table.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Pint + Pest + Vite build
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, soap, intl, readline, ldap, msgpack, igbinary, redis, memcached, pcov, gd
+          tools: composer:v2
+          coverage: none
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Install PHP dependencies
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          php artisan storage:link
+
+      - name: Check code style (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Run the Pest test suite (SQLite in-memory)
+        run: vendor/bin/pest --colors=never
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: Build front-end assets
+        run: npm run build

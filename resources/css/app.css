@@ -1,0 +1,265 @@
+@import '@fontsource/playfair-display/400.css';
+@import '@fontsource/playfair-display/500.css';
+@import '@fontsource/playfair-display/600.css';
+@import '@fontsource/playfair-display/700.css';
+@import '@fontsource/jost/400.css';
+@import '@fontsource/jost/500.css';
+@import '@fontsource/jost/600.css';
+@import '@fontsource/jost/700.css';
+@import "tailwindcss";
+
+@theme {
+    /* ------------------------------------------------------------------
+       Dark-luxury palette (see docs/design-system.md).
+       Near-black warm page, amber accent, thin gold lines, cream type.
+       ------------------------------------------------------------------ */
+    --color-ink: #0b0908;          /* page background */
+    --color-coal: #161210;         /* raised dark surface (header, drawer) */
+    --color-surface: #1e1815;      /* card / input background */
+    --color-amber: #e08a2e;        /* primary accent — actions, prices */
+    --color-amber-dark: #b26f1e;   /* amber hover state */
+    --color-gold: #c9a35c;         /* thin borders, secondary accent */
+    --color-gold-dark: #a9853f;    /* gold hover state */
+    --color-cream: #f3e9d7;        /* primary text on dark */
+    --color-muted: #a89a86;        /* secondary text on dark */
+    --color-muted-dark: #6b5d4c;   /* secondary text on LIGHT surfaces only */
+    --color-leaf: #2b6d2f;         /* success / veg — readable with cream text */
+    --color-leaf-bright: #7cc47f;  /* leaf text ON dark surfaces */
+    --color-chilli: #c62828;       /* error red — readable with cream text */
+    --color-chilli-bright: #ef8a7a; /* error text ON dark surfaces */
+
+    /* ------------------------------------------------------------------
+       Legacy aliases — staff / admin / POS / kitchen / sales / rider
+       views still use these names. They are remapped onto the new
+       palette so those views stay readable without being edited.
+       predictchain-red    -> amber   (was #E63B2E)
+       predictchain-mustard-> gold    (was #FFC53D)
+       predictchain-charcoal-> ink    (was #1C1A17)
+       predictchain-cream  -> cream   (was #FFF6E9)
+       predictchain-paper  -> surface (was #FFFDF8 — now a DARK surface)
+       predictchain-leaf   -> leaf    (darkened so cream text passes AA)
+       predictchain-chilli -> chilli  (kept, error red)
+       See "Legacy contrast guards" at the end of this file: a few
+       legacy pairings (cream text on amber/gold, ink text on dark
+       cards) cannot be fixed by tokens alone and are corrected there.
+       ------------------------------------------------------------------ */
+    --color-predictchain-red: #e08a2e;
+    --color-predictchain-red-dark: #b26f1e;
+    --color-predictchain-mustard: #c9a35c;
+    --color-predictchain-charcoal: #0b0908;
+    --color-predictchain-cream: #f3e9d7;
+    --color-predictchain-paper: #1e1815;
+    --color-predictchain-leaf: #2b6d2f;
+    --color-predictchain-chilli: #c62828;
+
+    --font-display: "Playfair Display", Georgia, serif;
+    --font-sans: "Jost", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    /* Soft shadows only — the old hard offset blocks are gone.
+       Names are kept so existing `shadow-hard*` utilities keep working. */
+    --shadow-hard-sm: 0 1px 2px rgb(0 0 0 / 0.45), 0 2px 8px rgb(0 0 0 / 0.35);
+    --shadow-hard: 0 4px 16px rgb(0 0 0 / 0.45), 0 1px 4px rgb(0 0 0 / 0.4);
+    --shadow-hard-lg: 0 16px 40px rgb(0 0 0 / 0.55), 0 4px 12px rgb(0 0 0 / 0.4);
+    --shadow-hard-red: 0 4px 16px rgb(224 138 46 / 0.35), 0 1px 4px rgb(0 0 0 / 0.4);
+
+    --radius-card: 0.75rem;
+
+    --animate-fly: fly-to-cart 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    --animate-pop: pop 200ms ease-out;
+    --animate-marquee: marquee 22s linear infinite;
+
+    @keyframes fly-to-cart {
+        0% { opacity: 1; transform: translate(0, 0) scale(1); }
+        100% { opacity: 0; transform: translate(var(--fly-x, 120px), var(--fly-y, -160px)) scale(0.15); }
+    }
+    @keyframes pop {
+        0% { transform: scale(0.92); }
+        100% { transform: scale(1); }
+    }
+    @keyframes marquee {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+    }
+}
+
+@layer base {
+    :root { color-scheme: dark; }
+
+    [x-cloak] { display: none !important; }
+
+    html { scroll-behavior: smooth; }
+    body { @apply bg-ink font-sans text-cream antialiased; }
+    ::selection { background: var(--color-amber); color: var(--color-ink); }
+
+    :focus-visible {
+        outline: 3px solid var(--color-amber);
+        outline-offset: 2px;
+        border-radius: 2px;
+    }
+
+    img { max-width: 100%; }
+
+    /* Native control popups (select lists, date pickers) match the dark inputs. */
+    select option { background: var(--color-surface); color: var(--color-cream); }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+@layer components {
+    .btn {
+        @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border px-5 py-2.5 font-sans text-sm font-semibold tracking-wide uppercase transition-all duration-200 select-none;
+        border-color: color-mix(in oklab, var(--color-gold) 45%, transparent);
+        box-shadow: var(--shadow-hard-sm);
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-hard); }
+    .btn:active { transform: translateY(0); box-shadow: var(--shadow-hard-sm); }
+    .btn:disabled { cursor: not-allowed; opacity: 0.55; transform: none; }
+    .btn-primary { @apply border-transparent bg-amber text-ink; }
+    .btn-primary:hover { @apply bg-amber-dark; }
+    .btn-mustard { @apply border-transparent bg-gold text-ink; }
+    .btn-mustard:hover { @apply bg-gold-dark; }
+    .btn-ghost { @apply border-gold/60 bg-transparent text-cream shadow-none; }
+    .btn-ghost:hover { @apply border-gold bg-cream/5; }
+
+    .card-hard {
+        @apply rounded-card border border-gold/25 bg-surface text-cream;
+        box-shadow: var(--shadow-hard);
+    }
+    .card-hard-hover { @apply transition-all duration-200; }
+    .card-hard-hover:hover { transform: translateY(-2px); box-shadow: var(--shadow-hard-lg); }
+
+    .input-hard {
+        @apply min-h-11 w-full rounded-lg border border-gold/40 bg-surface px-3 py-2 text-base text-cream placeholder:text-muted;
+    }
+    .input-hard:focus { @apply border-amber; }
+    .input-hard[aria-invalid="true"] { @apply border-chilli; }
+
+    .label-hard { @apply mb-1 block text-xs font-semibold tracking-[0.14em] uppercase text-muted; }
+
+    .chip {
+        @apply inline-flex min-h-9 cursor-pointer items-center rounded-full border border-gold/40 bg-surface px-3 py-1 text-xs font-semibold tracking-wide uppercase text-cream transition-colors duration-150;
+    }
+    .chip[aria-pressed="true"], .chip.is-active { @apply border-amber bg-amber text-ink; }
+
+    .sticker {
+        @apply inline-block -rotate-2 rounded-full bg-gold px-3 py-1 font-display text-sm font-semibold tracking-[0.08em] uppercase text-ink;
+        box-shadow: var(--shadow-hard-sm);
+    }
+
+    .price-tag {
+        @apply inline-block -rotate-2 rounded-full bg-amber px-3 py-1 font-display text-lg leading-none font-semibold text-ink;
+        box-shadow: var(--shadow-hard);
+    }
+
+    .skeleton {
+        @apply animate-pulse rounded-card border border-cream/10 bg-cream/10;
+    }
+
+    .marquee-track { animation: var(--animate-marquee); }
+}
+
+@layer utilities {
+    /* ==================================================================
+       LEGACY CONTRAST GUARDS
+       Staff / admin / POS / kitchen / sales / rider views were written
+       for the old light theme and still use `predictchain-*` utilities.
+       The token remap alone cannot fix every pairing (a token is one
+       colour in every context), so these guards correct the pairings
+       that would otherwise go unreadable. They live here, in the
+       utilities layer after Tailwind's own utilities, so they win ties
+       at equal specificity — and they touch no view file.
+       ================================================================== */
+
+    /* 1. A legacy background utility now resolves to a dark or light
+       surface: pin the matching text colour on the same element.
+       - cream bg  (#F3E9D7) -> ink text    (was light-on-light safe)
+       - paper bg  (#1E1815) -> cream text  (paper is a DARK surface now)
+       - mustard bg (#C9A35C) -> ink text   (cream on gold is 2.0:1)
+       - red bg    (#E08A2E) -> ink text    (cream on amber is 2.2:1;
+         !important: views also use !text-predictchain-cream here)
+       - charcoal bg (#0B0908) -> cream text */
+    .bg-predictchain-cream { color: var(--color-ink); }
+    .bg-predictchain-paper { color: var(--color-cream); }
+    .bg-predictchain-mustard { color: var(--color-ink); }
+    .bg-predictchain-red { color: var(--color-ink) !important; }
+    .bg-predictchain-charcoal { color: var(--color-cream); }
+
+    /* 2. Ink text written for light surfaces, now sitting inside a dark
+       card / dark paper surface: flip it to cream at the same opacity,
+       so muted secondary text stays muted instead of vanishing. */
+    .card-hard .text-predictchain-charcoal,
+    .bg-predictchain-paper .text-predictchain-charcoal,
+    .bg-predictchain-charcoal .text-predictchain-charcoal { color: var(--color-cream); }
+    .card-hard .text-predictchain-charcoal\/50,
+    .bg-predictchain-paper .text-predictchain-charcoal\/50,
+    .bg-predictchain-charcoal .text-predictchain-charcoal\/50 { color: color-mix(in oklab, var(--color-cream) 50%, transparent); }
+    .card-hard .text-predictchain-charcoal\/60,
+    .bg-predictchain-paper .text-predictchain-charcoal\/60,
+    .bg-predictchain-charcoal .text-predictchain-charcoal\/60 { color: color-mix(in oklab, var(--color-cream) 60%, transparent); }
+    .card-hard .text-predictchain-charcoal\/70,
+    .bg-predictchain-paper .text-predictchain-charcoal\/70,
+    .bg-predictchain-charcoal .text-predictchain-charcoal\/70 { color: color-mix(in oklab, var(--color-cream) 70%, transparent); }
+    .card-hard .text-predictchain-charcoal\/80,
+    .bg-predictchain-paper .text-predictchain-charcoal\/80,
+    .bg-predictchain-charcoal .text-predictchain-charcoal\/80 { color: color-mix(in oklab, var(--color-cream) 80%, transparent); }
+
+    /* Leaf / chilli text is too dark to read on dark surfaces:
+       use the bright variants there (badge "Veg", menu "SPICY"). */
+    .card-hard .text-predictchain-leaf,
+    .bg-predictchain-paper .text-predictchain-leaf { color: var(--color-leaf-bright); }
+    .card-hard .text-predictchain-chilli,
+    .bg-predictchain-paper .text-predictchain-chilli { color: var(--color-chilli-bright); }
+
+    /* 3. Ink text inside a gold or amber surface (mustard / red cards,
+       checked checkout labels): keep it ink, never cream.
+       These rules come AFTER the dark-surface rules above so they win
+       where an element is both .card-hard and .bg-predictchain-mustard. */
+    .bg-predictchain-mustard .text-predictchain-charcoal,
+    .bg-predictchain-red .text-predictchain-charcoal { color: var(--color-ink); }
+    .bg-predictchain-mustard .text-predictchain-charcoal\/50,
+    .bg-predictchain-red .text-predictchain-charcoal\/50 { color: color-mix(in oklab, var(--color-ink) 50%, transparent); }
+    .bg-predictchain-mustard .text-predictchain-charcoal\/60,
+    .bg-predictchain-red .text-predictchain-charcoal\/60 { color: color-mix(in oklab, var(--color-ink) 60%, transparent); }
+    .bg-predictchain-mustard .text-predictchain-charcoal\/70,
+    .bg-predictchain-red .text-predictchain-charcoal\/70 { color: color-mix(in oklab, var(--color-ink) 70%, transparent); }
+    .bg-predictchain-mustard .text-predictchain-charcoal\/80,
+    .bg-predictchain-red .text-predictchain-charcoal\/80 { color: color-mix(in oklab, var(--color-ink) 80%, transparent); }
+
+    /* 4. Ink borders were drawn for cream pages; on dark surfaces they
+       disappear. Give them a faint gold line instead. Covers both the
+       border on the surface element itself and borders inside it. */
+    .card-hard.border-predictchain-charcoal,
+    .card-hard .border-predictchain-charcoal,
+    .bg-predictchain-paper.border-predictchain-charcoal,
+    .bg-predictchain-paper .border-predictchain-charcoal { border-color: color-mix(in oklab, var(--color-gold) 35%, transparent); }
+    .card-hard .border-predictchain-charcoal\/10,
+    .bg-predictchain-paper .border-predictchain-charcoal\/10 { border-color: color-mix(in oklab, var(--color-cream) 12%, transparent); }
+
+    /* 5. Ghost buttons default to cream text for dark pages, but the
+       legacy staff/admin pages (cream body) and the legacy cream /
+       gold containers on public pages need ink text instead. */
+    body.bg-predictchain-cream .btn-ghost,
+    .bg-predictchain-cream .btn-ghost,
+    .bg-predictchain-mustard .btn-ghost { color: var(--color-ink); }
+
+    /* 6. Labels: muted cream-grey is unreadable on light and gold
+       surfaces, so use the dark muted tone on cream and ink on gold/red. */
+    body.bg-predictchain-cream .label-hard,
+    .bg-predictchain-cream .label-hard { color: var(--color-muted-dark); }
+    .bg-predictchain-mustard .label-hard,
+    .bg-predictchain-red .label-hard { color: var(--color-ink); }
+
+    /* 7. Skeletons are cream-tinted for dark pages; on the legacy light
+       staff/admin pages use an ink tint instead. */
+    body.bg-predictchain-cream .skeleton {
+        background-color: color-mix(in oklab, var(--color-ink) 8%, transparent);
+        border-color: color-mix(in oklab, var(--color-ink) 12%, transparent);
+    }
+}
