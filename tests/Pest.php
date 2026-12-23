@@ -262,12 +262,16 @@ function makeOpenBranch(): Branch
 {
     $branch = makeBranch();
 
-    $branch->openingHours()->create([
-        'day_of_week' => (int) now(config('predictchain.timezone'))->format('w'),
-        'opens_at' => '00:00:00',
-        'closes_at' => '23:59:59',
-        'is_closed' => false,
-    ]);
+    // Every weekday, not just today: a scheduled order for "+2 hours" lands
+    // tomorrow when the suite runs after 22:00, and tomorrow needs hours too.
+    foreach (range(0, 6) as $day) {
+        $branch->openingHours()->create([
+            'day_of_week' => $day,
+            'opens_at' => '00:00:00',
+            'closes_at' => '23:59:59',
+            'is_closed' => false,
+        ]);
+    }
 
     $branch->deliveryZones()->create([
         'name' => 'Gulshan zone',
