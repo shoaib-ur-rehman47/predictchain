@@ -15,6 +15,7 @@
 
         <div class="flex shrink-0 items-center gap-2">
             <a href="{{ route('online.checkout') }}" class="btn btn-primary !min-h-10 !px-3 !py-1 text-xs whitespace-nowrap max-[399px]:hidden sm:!min-h-11 sm:!px-5 sm:text-sm">Order now</a>
+            {{-- Inline Alpine state: no dependency on the app.js nav helper. --}}
             <div x-data="{ open: false }"
                  @click.window="if (open && !$el.contains($event.target)) open = false"
                  @keydown.escape.window="open = false"
