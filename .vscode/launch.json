@@ -1,0 +1,21 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Listen for Xdebug",
+            "type": "php",
+            "request": "launch",
+            "port": 9003
+        },
+        {
+            "name": "Pest: current test file",
+            "type": "php",
+            "request": "launch",
+            "program": "${workspaceFolder}/vendor/bin/pest",
+            "args": ["${file}"],
+            "cwd": "${workspaceFolder}",
+            "port": 9003,
+            "console": "integratedTerminal"
+        }
+    ]
+}

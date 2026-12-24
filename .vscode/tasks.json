@@ -1,0 +1,49 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Check branch (build + Pint + Pest)",
+            "dependsOrder": "sequence",
+            "dependsOn": ["Vite build", "Pint check", "Pest tests"],
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": []
+        },
+        {
+            "label": "Pest tests",
+            "type": "shell",
+            "command": "php artisan test",
+            "group": "test",
+            "presentation": { "reveal": "always", "panel": "dedicated" },
+            "problemMatcher": []
+        },
+        {
+            "label": "Pint check",
+            "type": "shell",
+            "command": "./vendor/bin/pint --test",
+            "presentation": { "reveal": "always", "panel": "dedicated" },
+            "problemMatcher": []
+        },
+        {
+            "label": "Pint fix",
+            "type": "shell",
+            "command": "./vendor/bin/pint",
+            "presentation": { "reveal": "always", "panel": "dedicated" },
+            "problemMatcher": []
+        },
+        {
+            "label": "Vite build",
+            "type": "shell",
+            "command": "npm run build",
+            "presentation": { "reveal": "always", "panel": "dedicated" },
+            "problemMatcher": []
+        },
+        {
+            "label": "Dev server (serve + queue + Vite)",
+            "type": "shell",
+            "command": "composer run dev",
+            "isBackground": true,
+            "presentation": { "reveal": "always", "panel": "dedicated" },
+            "problemMatcher": []
+        }
+    ]
+}

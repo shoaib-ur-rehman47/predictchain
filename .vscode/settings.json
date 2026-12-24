@@ -1,0 +1,22 @@
+{
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    "editor.detectIndentation": false,
+    "files.associations": {
+        "*.blade.php": "blade"
+    },
+    "tailwindCSS.includeLanguages": {
+        "blade": "html"
+    },
+    "search.exclude": {
+        "**/vendor": true,
+        "**/node_modules": true,
+        "**/public/build": true,
+        "**/storage": true
+    },
+    "files.exclude": {
+        "**/node_modules": true
+    },
+    "php.validate.enable": true,
+    "intelephense.files.maxSize": 5000000
+}

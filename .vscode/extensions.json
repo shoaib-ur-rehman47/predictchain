@@ -1,0 +1,11 @@
+{
+    "recommendations": [
+        "laravel.vscode-laravel",
+        "bmewburn.vscode-intelephense-client",
+        "onecentlin.laravel-blade",
+        "bradlc.vscode-tailwindcss",
+        "xdebug.php-debug",
+        "github.vscode-pull-request-github",
+        "editorconfig.editorconfig"
+    ]
+}
