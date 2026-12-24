@@ -44,7 +44,7 @@
         {{-- Interactive visual: drag/tap to rotate through angle shots --}}
         <div>
             <div class="border border-gold/40 shadow-2xl" style="background-color: {{ $item->dominant_color ?: '#c9a35c' }}"
-                 x-data="predictchainRotate({{ count($frames) ?: 1 }})"
+                 x-data="{ index: 0, count: {{ count($frames) ?: 1 }}, startX: null, next() { this.index = (this.index + 1) % this.count }, prev() { this.index = (this.index - 1 + this.count) % this.count }, onPointerDown(e) { this.startX = e.clientX }, onPointerUp(e) { if (this.startX === null) return; const dx = e.clientX - this.startX; if (dx > 30) this.prev(); if (dx < -30) this.next(); this.startX = null } }"
                  @pointerdown="onPointerDown($event)" @pointerup="onPointerUp($event)">
                 <img :src="['{{ implode("', '", array_map(fn ($u) => addslashes($u), $frames)) }}'][index] ?? '{{ $first }}'"
                      src="{{ $first }}" alt="{{ $item->name }}"
