@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title', $item->name.' — '.config('fastbite.name'))
+@section('title', $item->name.' — '.config('predictchain.name'))
 @section('description', \Illuminate\Support\Str::limit($item->description ?? $item->name.' from PredictChain.', 150))
-@section('og_title', $item->name.' — '.config('fastbite.name'))
+@section('og_title', $item->name.' — '.config('predictchain.name'))
 @section('og_description', \Illuminate\Support\Str::limit($item->description ?? '', 150))
 
 @section('jsonLd')
@@ -15,7 +15,7 @@
     'offers' => [
         '@type' => 'Offer',
         'price' => $item->base_price_minor / 100,
-        'priceCurrency' => config('fastbite.currency', 'PKR'),
+        'priceCurrency' => config('predictchain.currency', 'PKR'),
     ],
     'nutrition' => $item->nutrition ? [
         '@type' => 'NutritionInformation',
