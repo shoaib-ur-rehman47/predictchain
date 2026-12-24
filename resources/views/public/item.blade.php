@@ -44,7 +44,7 @@
         {{-- Interactive visual: drag/tap to rotate through angle shots --}}
         <div>
             <div class="border border-gold/40 shadow-2xl" style="background-color: {{ $item->dominant_color ?: '#c9a35c' }}"
-                 x-data="fastbiteRotate({{ count($frames) ?: 1 }})"
+                 x-data="predictchainRotate({{ count($frames) ?: 1 }})"
                  @pointerdown="onPointerDown($event)" @pointerup="onPointerUp($event)">
                 <img :src="['{{ implode("', '", array_map(fn ($u) => addslashes($u), $frames)) }}'][index] ?? '{{ $first }}'"
                      src="{{ $first }}" alt="{{ $item->name }}"
