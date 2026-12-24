@@ -8,6 +8,7 @@ use App\Models\AddonGroup;
 use App\Models\Category;
 use App\Models\Combo;
 use App\Models\Item;
+use App\Models\ItemImage;
 use App\Models\ItemVariant;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -46,6 +47,9 @@ final class MenuManager extends Component
     public array $variantRows = [['name' => '', 'price' => '']];
 
     public array $selectedAddonGroups = [];
+
+    /** Uploaded product photo (Livewire temporary upload), saved as the approved image. */
+    public $itemPhoto;
 
     // Category form state.
     public ?int $editingCategoryId = null;
@@ -97,6 +101,7 @@ final class MenuManager extends Component
         ];
         $this->variantRows = [['name' => '', 'price' => '']];
         $this->selectedAddonGroups = [];
+        $this->itemPhoto = null;
     }
 
     public function editItem(int $id): void
@@ -118,6 +123,7 @@ final class MenuManager extends Component
         $this->variantRows = $item->variants->map(fn ($v) => ['name' => $v->name, 'price' => $v->price_minor / 100])->all()
             ?: [['name' => '', 'price' => '']];
         $this->selectedAddonGroups = $item->addonGroups->pluck('id')->all();
+        $this->itemPhoto = null;
     }
 
     public function saveItem(): void
@@ -140,6 +146,7 @@ final class MenuManager extends Component
             'variantRows.*.name' => ['nullable', 'string', 'max:60'],
             'variantRows.*.price' => ['nullable', 'numeric', 'min:0'],
             'selectedAddonGroups.*' => ['exists:addon_groups,id'],
+            'itemPhoto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
         $f = $data['itemForm'];
@@ -179,8 +186,34 @@ final class MenuManager extends Component
         }
         $item->addonGroups()->sync($data['selectedAddonGroups'] ?? []);
 
+        if ($this->itemPhoto !== null) {
+            $this->saveItemPhoto($item);
+        }
+
         $this->notice = "Saved “{$item->name}”.";
         $this->resetItemForm();
+    }
+
+    /**
+     * Store an uploaded photo as the item's approved image, replacing any
+     * previously approved one (same rule as approving in Image Studio).
+     */
+    private function saveItemPhoto(Item $item): void
+    {
+        $item->images()->where('status', 'approved')->update(['status' => 'rejected']);
+
+        $image = ItemImage::create([
+            'item_id' => $item->id,
+            'type' => 'uploaded',
+            'angle' => 0,
+            'status' => 'approved',
+            'provider' => 'upload',
+            'created_by' => auth()->id(),
+        ]);
+
+        $image->addMedia($this->itemPhoto->getRealPath())
+            ->usingFileName($item->slug.'-'.$image->id.'.'.$this->itemPhoto->getClientOriginalExtension())
+            ->toMediaCollection('image');
     }
 
     public function toggleAvailability(int $id): void
@@ -356,6 +389,9 @@ final class MenuManager extends Component
             'addonGroups' => AddonGroup::with('addons')->orderBy('name')->get(),
             'allItems' => Item::orderBy('name')->get(['id', 'name']),
             'canSeeCost' => auth()->user()?->can('viewCostPrice', Item::class) ?? false,
+            'currentPhotoUrl' => $this->editingItemId !== null
+                ? Item::find($this->editingItemId)?->approvedImage()?->getFirstMediaUrl('image')
+                : null,
         ]);
     }
 }
