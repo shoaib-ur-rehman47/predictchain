@@ -20,9 +20,11 @@ use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Combo;
 use App\Models\Item;
+use App\Models\ItemImage;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -270,4 +272,59 @@ test('menu search and category filter narrow the list', function (): void {
         ->set('search', 'Zinger')
         ->assertSee('Zinger Blast Burger')
         ->assertDontSee('Chicken Shawarma Wrap');
+});
+
+test('uploading a product photo saves it as the approved image', function (): void {
+    actingAdmin();
+    Storage::fake('public');
+    $category = makeCategory();
+
+    Livewire::test(MenuManager::class)
+        ->set('itemForm.category_id', $category->id)
+        ->set('itemForm.name', 'Photo Burger')
+        ->set('itemForm.base_price', 900)
+        ->set('itemPhoto', UploadedFile::fake()->image('burger.jpg', 1200, 1200))
+        ->call('saveItem')
+        ->assertHasNoErrors();
+
+    $item = Item::where('name', 'Photo Burger')->firstOrFail();
+    $image = $item->approvedImage();
+
+    expect($image)->not->toBeNull()
+        ->and($image->type)->toBe('uploaded')
+        ->and($image->getFirstMediaUrl('image'))->not->toBe('');
+});
+
+test('uploading a new photo replaces the previously approved image', function (): void {
+    actingAdmin();
+    Storage::fake('public');
+    $item = makeItem();
+    $old = ItemImage::create([
+        'item_id' => $item->id, 'type' => 'generated', 'angle' => 0, 'status' => 'approved',
+    ]);
+
+    Livewire::test(MenuManager::class)
+        ->call('editItem', $item->id)
+        ->set('itemPhoto', UploadedFile::fake()->image('new-photo.png', 1000, 1000))
+        ->call('saveItem')
+        ->assertHasNoErrors();
+
+    expect($old->fresh()->status)->toBe('rejected')
+        ->and($item->fresh()->approvedImage()?->type)->toBe('uploaded')
+        ->and($item->images()->where('status', 'approved')->count())->toBe(1);
+});
+
+test('a non-image product photo upload is rejected', function (): void {
+    actingAdmin();
+    $category = makeCategory();
+
+    Livewire::test(MenuManager::class)
+        ->set('itemForm.category_id', $category->id)
+        ->set('itemForm.name', 'Bad Photo Burger')
+        ->set('itemForm.base_price', 900)
+        ->set('itemPhoto', UploadedFile::fake()->create('notes.pdf', 100, 'application/pdf'))
+        ->call('saveItem')
+        ->assertHasErrors('itemPhoto');
+
+    expect(Item::where('name', 'Bad Photo Burger')->exists())->toBeFalse();
 });
