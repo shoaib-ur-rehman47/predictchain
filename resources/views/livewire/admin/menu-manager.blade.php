@@ -129,7 +129,7 @@
                         <input id="item-photo" type="file" wire:model="itemPhoto" accept="image/jpeg,image/png,image/webp" class="input-hard">
                         <p class="mt-1 text-xs font-semibold text-predictchain-charcoal/60">JPG, PNG or WebP, up to 5 MB. Square 1200×1200 works best. Uploading replaces the current approved image when you save.</p>
                         <p wire:loading wire:target="itemPhoto" class="text-sm font-bold">Uploading photo…</p>
-                        @if ($itemPhoto)
+                        @if ($itemPhoto && method_exists($itemPhoto, 'temporaryUrl'))
                             <img src="{{ $itemPhoto->temporaryUrl() }}" alt="New product photo preview" class="mt-2 aspect-square w-28 object-cover">
                         @endif
                         @error('itemPhoto')<p class="text-sm font-bold text-predictchain-red">{{ $message }}</p>@enderror
