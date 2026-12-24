@@ -92,6 +92,7 @@ final class MenuManager extends Component
 
     public function resetItemForm(): void
     {
+        $this->resetErrorBag();
         $this->editingItemId = null;
         $this->itemForm = [
             'category_id' => null, 'branch_id' => null, 'name' => '', 'description' => '',
@@ -108,6 +109,7 @@ final class MenuManager extends Component
     {
         $item = Item::with(['variants', 'addonGroups'])->findOrFail($id);
         Gate::authorize('update', $item);
+        $this->resetErrorBag();
         $this->editingItemId = $item->id;
         $this->itemForm = [
             'category_id' => $item->category_id, 'branch_id' => $item->branch_id,
