@@ -19,7 +19,7 @@
     @if ($importFile)
         <p class="mb-4 flex items-center gap-3 border-[3px] border-predictchain-charcoal bg-predictchain-paper px-4 py-3 text-sm font-bold">
             {{ $importFile->getClientOriginalName() }} ready to import.
-            <button wire:click="importCsv" class="btn btn-primary !min-h-9 !px-3 !py-1 text-xs">Import now</button>
+            <button wire:click="importCsv" class="btn btn-primary min-h-9! px-3! py-1! text-xs">Import now</button>
         </p>
     @endif
 
@@ -32,8 +32,8 @@
 
     @if ($tab === 'items')
         <div class="mb-4 flex flex-wrap gap-3">
-            <input wire:model.live.debounce.300ms="search" type="search" placeholder="Search items…" aria-label="Search items" class="input-hard !w-64">
-            <select wire:model.live="categoryFilter" class="input-hard !w-auto" aria-label="Filter by category">
+            <input wire:model.live.debounce.300ms="search" type="search" placeholder="Search items…" aria-label="Search items" class="input-hard w-64!">
+            <select wire:model.live="categoryFilter" class="input-hard w-auto!" aria-label="Filter by category">
                 <option value="">All categories</option>
                 @foreach ($categories as $category)
                     <option value="{{ $category->id }}">{{ $category->name }}</option>
@@ -44,7 +44,7 @@
 
         <div class="grid gap-4 lg:grid-cols-5">
             <section class="card-hard overflow-x-auto p-0 lg:col-span-3" aria-label="Items table">
-                <table class="w-full min-w-[560px] text-left text-sm">
+                <table class="w-full min-w-140 text-left text-sm">
                     <thead>
                         <tr class="border-b-[3px] border-predictchain-charcoal bg-predictchain-mustard">
                             <th class="px-3 py-2"><button wire:click="sort('name')" class="font-extrabold uppercase">Item</button></th>
@@ -59,7 +59,7 @@
                         @forelse ($items as $item)
                             <tr class="border-b border-predictchain-charcoal/10">
                                 <td class="px-3 py-2 font-bold">{{ $item->name }}
-                                    @if ($item->is_featured)<span class="sticker !px-1.5 !py-0 !text-[10px]">Featured</span>@endif
+                                    @if ($item->is_featured)<span class="sticker px-1.5! py-0! text-[10px]!">Featured</span>@endif
                                     @if ($item->is_spicy)<span class="font-extrabold text-predictchain-chilli">SPICY</span>@endif
                                 </td>
                                 <td class="px-3 py-2">{{ $item->category?->name }}</td>
@@ -74,7 +74,7 @@
                                     <button wire:click="moveItem({{ $item->id }}, -1)" class="chip" aria-label="Move {{ $item->name }} up">↑</button>
                                     <button wire:click="moveItem({{ $item->id }}, 1)" class="chip" aria-label="Move {{ $item->name }} down">↓</button>
                                     <button wire:click="editItem({{ $item->id }})" class="chip">Edit</button>
-                                    <button wire:click="deleteItem({{ $item->id }})" wire:confirm="Delete {{ $item->name }}? This soft-deletes it." class="chip !border-predictchain-red !text-predictchain-red">Delete</button>
+                                    <button wire:click="deleteItem({{ $item->id }})" wire:confirm="Delete {{ $item->name }}? This soft-deletes it." class="chip border-predictchain-red! text-predictchain-red!">Delete</button>
                                 </td>
                             </tr>
                         @empty
@@ -149,7 +149,7 @@
                         @foreach ($variantRows as $i => $row)
                             <div class="mb-2 flex gap-2">
                                 <input wire:model="variantRows.{{ $i }}.name" placeholder="Regular" class="input-hard" aria-label="Variant name">
-                                <input wire:model="variantRows.{{ $i }}.price" type="number" step="0.01" min="0" placeholder="Rs" class="input-hard !w-28" aria-label="Variant price in rupees">
+                                <input wire:model="variantRows.{{ $i }}.price" type="number" step="0.01" min="0" placeholder="Rs" class="input-hard w-28!" aria-label="Variant price in rupees">
                             </div>
                         @endforeach
                         <button type="button" wire:click="$set('variantRows', [...$variantRows, ['name' => '', 'price' => '']])" class="chip">+ Add variant</button>
@@ -183,7 +183,7 @@
                         <span class="font-bold">{{ $category->sort_order }}. {{ $category->name }} <span class="font-medium text-predictchain-charcoal/60">({{ $category->items_count ?? $category->items()->count() }} items)</span></span>
                         <span class="flex gap-2">
                             <button wire:click="editCategory({{ $category->id }})" class="chip">Edit</button>
-                            <button wire:click="deleteCategory({{ $category->id }})" wire:confirm="Delete this category?" class="chip !border-predictchain-red !text-predictchain-red">Delete</button>
+                            <button wire:click="deleteCategory({{ $category->id }})" wire:confirm="Delete this category?" class="chip border-predictchain-red! text-predictchain-red!">Delete</button>
                         </span>
                     </div>
                 @empty
@@ -208,7 +208,7 @@
                 <h2 class="font-display text-xl uppercase">Combos & deals</h2>
                 @forelse ($combos as $combo)
                     <div class="border-b border-predictchain-charcoal/10 py-3">
-                        <p class="font-bold">{{ $combo->name }} <span class="price-tag !text-sm">{{ money($combo->price_minor) }}</span></p>
+                        <p class="font-bold">{{ $combo->name }} <span class="price-tag text-sm!">{{ money($combo->price_minor) }}</span></p>
                         <p class="text-sm text-predictchain-charcoal/70">{{ $combo->comboItems->map(fn ($ci) => $ci->quantity.'× '.$ci->item?->name)->join(', ') }}</p>
                         <p class="text-xs font-semibold">{{ $combo->is_available ? 'Available' : 'Off menu' }} @if($combo->starts_at)· {{ $combo->starts_at->format('j M') }} – {{ $combo->ends_at?->format('j M Y') ?? 'open-ended' }}@endif</p>
                     </div>
@@ -230,7 +230,7 @@
                                     <option value="">Pick an item…</option>
                                     @foreach ($allItems as $it)<option value="{{ $it->id }}">{{ $it->name }}</option>@endforeach
                                 </select>
-                                <input wire:model="comboItems.{{ $i }}.quantity" type="number" min="1" max="10" class="input-hard !w-20" aria-label="Quantity">
+                                <input wire:model="comboItems.{{ $i }}.quantity" type="number" min="1" max="10" class="input-hard w-20!" aria-label="Quantity">
                             </div>
                         @endforeach
                         <button type="button" wire:click="$set('comboItems', [...$comboItems, ['item_id' => '', 'quantity' => 1]])" class="chip">+ Add item</button>
