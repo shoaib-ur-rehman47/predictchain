@@ -1,0 +1,2 @@
+name,category,description,base_price,cost_price,is_available,is_featured,is_spicy,is_vegetarian,prep_time_minutes,sort_order,allergens
+"Beef Smash Burger",Burgers,"Smashed beef, cheese",950,500,1,1,0,0,15,1,"gluten;dairy"
