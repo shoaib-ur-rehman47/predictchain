@@ -328,3 +328,23 @@ test('a non-image product photo upload is rejected', function (): void {
 
     expect(Item::where('name', 'Bad Photo Burger')->exists())->toBeFalse();
 });
+
+test('editing an item clears stale validation errors from a failed save', function (): void {
+    actingAdmin();
+    $item = makeItem();
+
+    Livewire::test(MenuManager::class)
+        ->call('saveItem')
+        ->assertHasErrors(['itemForm.name', 'itemForm.category_id'])
+        ->call('editItem', $item->id)
+        ->assertHasNoErrors()
+        ->assertSet('itemForm.name', $item->name);
+});
+
+test('the public item page loads for an item with no allergens recorded', function (): void {
+    $item = makeItem(['allergens' => null]);
+
+    $this->get(route('menu.item', $item->slug))
+        ->assertOk()
+        ->assertSee('No major allergens declared');
+});
