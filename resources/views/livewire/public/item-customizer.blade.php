@@ -104,7 +104,7 @@
                     @if (($item->nutrition['fat_g'] ?? null) !== null)
                         <span>Fat <strong>{{ $item->nutrition['fat_g'] }}g</strong></span>
                     @endif
-                    @if ($item->allergens !== [])
+                    @if (! empty($item->allergens))
                         <span>Allergens: <strong>{{ implode(', ', $item->allergens) }}</strong></span>
                     @endif
                 </div>

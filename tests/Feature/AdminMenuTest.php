@@ -340,3 +340,11 @@ test('editing an item clears stale validation errors from a failed save', functi
         ->assertHasNoErrors()
         ->assertSet('itemForm.name', $item->name);
 });
+
+test('the public item page loads for an item with no allergens recorded', function (): void {
+    $item = makeItem(['allergens' => null]);
+
+    $this->get(route('menu.item', $item->slug))
+        ->assertOk()
+        ->assertSee('No major allergens declared');
+});
