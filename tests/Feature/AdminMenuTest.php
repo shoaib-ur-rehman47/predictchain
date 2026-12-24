@@ -20,9 +20,11 @@ use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Combo;
 use App\Models\Item;
+use App\Models\ItemImage;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -274,7 +276,7 @@ test('menu search and category filter narrow the list', function (): void {
 
 test('uploading a product photo saves it as the approved image', function (): void {
     actingAdmin();
-    \Illuminate\Support\Facades\Storage::fake('public');
+    Storage::fake('public');
     $category = makeCategory();
 
     Livewire::test(MenuManager::class)
@@ -295,9 +297,9 @@ test('uploading a product photo saves it as the approved image', function (): vo
 
 test('uploading a new photo replaces the previously approved image', function (): void {
     actingAdmin();
-    \Illuminate\Support\Facades\Storage::fake('public');
+    Storage::fake('public');
     $item = makeItem();
-    $old = \App\Models\ItemImage::create([
+    $old = ItemImage::create([
         'item_id' => $item->id, 'type' => 'generated', 'angle' => 0, 'status' => 'approved',
     ]);
 
