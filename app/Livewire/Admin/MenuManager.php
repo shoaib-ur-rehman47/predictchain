@@ -19,7 +19,7 @@ use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 /**
- * Menu management: categories, items, variants, add-ons, combos.
+ * Menu management: categories, items (incl. product photo upload), variants, add-ons, combos.
  * Hand-built Livewire tables (no table package). Cost price is only
  * rendered when the policy allows it — see the Blade view.
  */
