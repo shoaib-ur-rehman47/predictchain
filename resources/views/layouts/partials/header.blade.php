@@ -1,7 +1,7 @@
 <header class="sticky top-0 z-40 border-b border-gold/40 bg-ink/95 backdrop-blur">
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-4">
         <a href="{{ route('home') }}" class="shrink-0" aria-label="PredictChain — home">
-            <img src="{{ asset('images/logo.svg') }}" alt="PredictChain" class="h-10 w-40 sm:h-12 sm:w-48">
+            <img src="{{ asset('images/logo.svg') }}" alt="PredictChain" class="h-10 w-40 sm:h-12 sm:w-48" style="width:10rem;height:2.5rem">
         </a>
 
         <nav class="hidden items-center gap-1 lg:flex" aria-label="Main">
