@@ -6,6 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', config('predictchain.name').' — '.config('predictchain.tagline'))</title>
     <meta name="description" content="@yield('description', 'PredictChain — charcoal-fired burgers, crispy broast and loaded fries, delivered hot across Karachi. Order online for delivery or pickup.')">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="canonical" href="@yield('canonical', url()->current())">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ config('predictchain.name') }}">
