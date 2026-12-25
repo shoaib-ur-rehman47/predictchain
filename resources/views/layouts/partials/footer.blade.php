@@ -1,9 +1,9 @@
 <footer class="border-t border-gold/40 bg-coal text-cream">
     <div class="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-3">
         <div>
-            <p class="font-display text-3xl tracking-wide">
-                Predict<span class="text-amber">Chain</span>
-            </p>
+            <a href="{{ route('home') }}" aria-label="PredictChain — home">
+                <img src="{{ asset('images/logo.svg') }}" alt="PredictChain" class="h-14 w-56" style="width:14rem;height:3.5rem">
+            </a>
             <p class="mt-4 max-w-xs text-sm leading-relaxed text-muted">Charcoal-fired burgers, crispy broast and loaded fries. Smashed, sauced, in your hands in 20 minutes — or it is on us to make it right.</p>
         </div>
         <nav aria-label="Footer">
