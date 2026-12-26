@@ -5,11 +5,10 @@ ordering (counter POS, table QR, phone), kitchen display, salesperson panel,
 admin panel, and an AI Image Studio for the menu. Built on **Laravel 13,
 PHP 8.4, Livewire 4, Tailwind CSS 4, MySQL 8** (SQLite for tests).
 
-> Brand: the shipped brand is **PredictChain** (formerly PredictChain),
-> renamed in `config/predictchain.php` only — never in code.
-> Design: bold street-food poster — hot-sauce red + mustard + charcoal +
-> cream, Anton display type + Archivo text. See
-> [`docs/design-system.md`](docs/design-system.md).
+> Brand: **PredictChain** — "Taste, Predicted". Dark-luxury design:
+> near-black `#0b0908`, amber `#e08a2e`, gold `#c9a35c`, cream text,
+> Playfair Display + Jost. Logo in `public/images/logo.svg`, favicon in
+> `public/favicon.svg`. See [`docs/design-system.md`](docs/design-system.md).
 
 ## What is in this repo
 
@@ -21,7 +20,7 @@ PHP 8.4, Livewire 4, Tailwind CSS 4, MySQL 8** (SQLite for tests).
 | Kitchen display | `OrderStatusChanged` broadcast over Reverb, `Order::open()` queue |
 | Admin panel | `/admin` — `routes/admin.php`, `app/Livewire/Admin/*` |
 | Salesperson panel | `/sales` — own orders, phone orders, shifts, commission |
-| Payments | `App\Contracts\PaymentGateway` — COD, Stripe, JazzCash, Easypaisa (see below) |
+| Payments | `App\Contracts\PaymentGateway` — COD, JazzCash, Easypaisa (see below) |
 | Image Studio | `app/Services/Images/ImageStudioService.php` + `App\Contracts\ImageGenerator` (OpenAI / Stability / Replicate / Fake) |
 | Money | Integer minor units (PKR paisa) everywhere — never floats in a total |
 | Tests | `tests/` — Pest, see [Testing](#testing) |
@@ -33,8 +32,8 @@ Prerequisites: PHP **8.4.27**, Composer **2.11.2**, Node **22.23.5** / npm
 **database** driver, so the app runs without a local Redis server.
 
 ```bash
-# 1. Scaffold (only if you are starting from the installer instead of this repo)
-laravel new predictchain --pest --database=mysql
+# 1. Clone
+git clone https://github.com/shoaib-ur-rehman47/predictchain.git
 cd predictchain
 
 # 2. Install dependencies (verify each package resolves — never --ignore-platform-reqs)
@@ -49,7 +48,8 @@ php artisan key:generate
 php artisan migrate --seed
 php artisan storage:link
 
-# 5. Run everything (server + queue + logs + Vite)
+# 5. Build front-end assets, then run everything (server + queue + logs + Vite)
+npm run build
 composer run dev
 
 # 6. Realtime + queue dashboard (separate terminals)
@@ -119,7 +119,6 @@ Full list — see [`.env.example`](.env.example) for the annotated copy.
 | `REVERB_APP_ID` / `REVERB_APP_KEY` / `REVERB_APP_SECRET` / `REVERB_HOST` / `REVERB_PORT` / `REVERB_SCHEME` | predictchain / predictchain-key / predictchain-secret / 127.0.0.1 / 8080 / http | Rotate before going live |
 | `MAIL_MAILER` / `MAIL_HOST` / `MAIL_PORT` / `MAIL_FROM_ADDRESS` | log | Set a real mailer for order emails |
 | `PAYMENT_DEFAULT_GATEWAY` | cod | |
-| `STRIPE_KEY` / `STRIPE_SECRET` / `STRIPE_WEBHOOK_SECRET` | — | Card payments |
 | `JAZZCASH_MERCHANT_ID` / `JAZZCASH_PASSWORD` / `JAZZCASH_INTEGRITY_SALT` / `JAZZCASH_RETURN_URL` | — | JazzCash |
 | `EASYPAISA_STORE_ID` / `EASYPAISA_HASH_KEY` / `EASYPAISA_RETURN_URL` | — | Easypaisa |
 | `IMAGE_GENERATOR_DRIVER` | fake | `openai` / `stability` / `replicate` / `fake` |
@@ -166,14 +165,14 @@ php artisan customers:delete 12 --force          # no confirmation prompt
 
 ## Before going live
 
-1. **Secrets:** real `APP_KEY`, Stripe/JazzCash/Easypaisa keys, webhook
+1. **Secrets:** real `APP_KEY`, JazzCash/Easypaisa keys, webhook
    secrets, Reverb key/secret, mail credentials. Rotate every demo value.
    Nothing secret lives in the repo — check `.env` is git-ignored.
 2. **Demo accounts:** change all demo passwords and the manager PIN
    (`1234`), disable or delete `sales2@` if unused, and review the seeded
    staff list in `database/seeders/UserSeeder.php`.
 3. **Payments:** pick the launch gateways, set the webhook secrets, and
-   run a real card + JazzCash/Easypaisa test payment against the webhook
+   run a real JazzCash/Easypaisa test payment against the webhook
    endpoints. COD-only is a valid launch choice — set
    `PAYMENT_DEFAULT_GATEWAY=cod`.
 4. **Image provider + budget:** pick a driver (`IMAGE_GENERATOR_DRIVER`),
@@ -217,3 +216,41 @@ cutoff); `routes/channels.php` for Reverb authorisation plus the
 kitchen board's live Echo listener; the offline POS script as a Vite
 entry; `OrderManager` now routes status changes through
 `OrderStateMachine`.
+
+## Contributing
+
+Contributions are welcome — bug fixes, tests, docs and features.
+
+1. **Fork** the repo and clone your fork:
+   `git clone https://github.com/<your-username>/predictchain.git`
+2. **Branch** from `main` with a descriptive name:
+   `git switch -c fix/short-description` (or `feature/...`, `docs/...`).
+3. **Set up** following [Setup](#setup-local-development) above. SQLite is
+   fine for development; MySQL 8 is the production target.
+4. **Make your change** with a test where behaviour changes. House rules:
+   - Money is integer minor units (paisa) — never floats in a total.
+   - Prices are always recalculated server-side; never trust a client total.
+   - Validate and authorise every input; no placeholders or TODO stubs.
+   - Verify new packages resolve against Laravel 13 / PHP ^8.4 — never
+     `--ignore-platform-reqs` or a fabricated version constraint.
+   - New Tailwind classes only exist after `npm run build`; rebuild before
+     judging a UI change. Alpine state helpers must be defined before
+     `Alpine.start()` or inlined in Blade `x-data`.
+   - On a rename, grep every layer for the old name (config filename vs
+     `config('...')` call sites, Blade `x-data` vs JS helper names).
+5. **Check** before pushing — all three must pass:
+   ```bash
+   vendor/bin/pint --test
+   php artisan test
+   npm run build
+   ```
+   Note: 9 image-generation tests skip locally when GD lacks AVIF support;
+   CI runs them. Skipped is not failed.
+6. **Open a pull request** against `main` describing what changed, why, and
+   how you verified it (test output, screenshots for UI changes). CI runs
+   Pint, Pest (SQLite) and the Vite build on every PR.
+7. Keep PRs focused — one fix or feature per PR. Maintainers review and
+   check the result locally before merging.
+
+Please never commit secrets, real gateway keys, or test artifacts
+(`storage/framework/testing/` is git-ignored — keep it that way).
