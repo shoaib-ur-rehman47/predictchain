@@ -2,12 +2,8 @@
 
 declare(strict_types=1);
 
-use App\Enums\OrderStatus;
-use App\Enums\PaymentStatus;
-use App\Models\Payment;
 
 describe('payment webhooks', function (): void {
-
 
     it('rejects a JazzCash callback with a bad secure hash', function (): void {
         config([

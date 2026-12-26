@@ -97,16 +97,16 @@ final class EasypaisaGateway implements PaymentGateway
         $reference = $payment->reference ?? 'EP-'.$order->order_number;
         try {
             $response = Http::timeout(10)->withToken($token['token'])->asJson()->post(
-            $this->baseUrl().'/api/v1/initiate-transaction',
-            [
-                'storeId' => $this->storeId(),
-                'transactionAmount' => Money::toMajorString($payment->amount_minor),
-                'transactionType' => 'MA',
-                'transactionReferenceNumber' => $reference,
-                'expiryDateTime' => now(config('predictchain.timezone'))->addMinutes(30)->toIso8601String(),
-                'msisdn' => $order->customer_phone,
-                'returnUrl' => (string) $this->config('return_url'),
-            ],
+                $this->baseUrl().'/api/v1/initiate-transaction',
+                [
+                    'storeId' => $this->storeId(),
+                    'transactionAmount' => Money::toMajorString($payment->amount_minor),
+                    'transactionType' => 'MA',
+                    'transactionReferenceNumber' => $reference,
+                    'expiryDateTime' => now(config('predictchain.timezone'))->addMinutes(30)->toIso8601String(),
+                    'msisdn' => $order->customer_phone,
+                    'returnUrl' => (string) $this->config('return_url'),
+                ],
             );
         } catch (ConnectionException $e) {
             Log::warning('Easypaisa initiate unreachable', ['order' => $order->order_number, 'error' => $e->getMessage()]);

@@ -36,14 +36,7 @@ use App\Services\Payments\JazzCashGateway;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 
-
-
-
-
 // ---------------------------------------------------------------- Tier A
-
-
-
 
 test('jazzcash verifies its secure hash over the sorted pp_ fields', function (): void {
     $gateway = app(JazzCashGateway::class);
@@ -104,11 +97,7 @@ test('easypaisa verifies the body signature header', function (): void {
         ->and($parsed['status'])->toBe('succeeded');
 });
 
-
 // ---------------------------------------------------------------- Tier B
-
-
-
 
 test('HTTP: a jazzcash callback with a valid secure hash is accepted', function (): void {
     $order = makeOrder(['channel' => 'online', 'status' => 'pending_payment']);
