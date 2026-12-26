@@ -8,7 +8,7 @@ declare(strict_types=1);
 |--------------------------------------------------------------------------
 |
 | Written against the REAL contract in app/Contracts/PaymentGateway.php
-| and the REAL drivers (Stripe, JazzCash, Easypaisa, COD):
+| and the REAL drivers (JazzCash, Easypaisa, COD):
 |
 |   charge(Order, Payment, array $options = []): PaymentResult
 |   refund(Payment, int $amountMinor, ?string $reason = null): PaymentResult
@@ -19,7 +19,6 @@ declare(strict_types=1);
 |   message, with succeeded() / isPending() / failed(). A refund that
 |   succeeds reports status 'refunded'.
 |
-| Stripe talks HTTP (no stripe-php) — Http::fake() stands in for the API.
 | JazzCash builds a signed form — no HTTP at all. Easypaisa fetches a
 | token, then initiates the transaction — two faked calls.
 */
@@ -33,7 +32,7 @@ use App\Services\Payments\EasypaisaGateway;
 use App\Services\Payments\JazzCashGateway;
 use App\Services\Payments\PaymentGatewayFactory;
 use App\Services\Payments\PaymentResult;
-use App\Services\Payments\StripeGateway;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -42,23 +41,12 @@ function makePayment(Order $order, array $overrides = []): Payment
     return Payment::create(array_merge([
         'order_id' => $order->id,
         'method' => PaymentMethod::Card,
-        'gateway' => 'stripe',
+        'gateway' => 'easypaisa',
         'reference' => null,
         'status' => PaymentStatus::Pending,
         'amount_minor' => $order->total_minor,
         'currency' => 'PKR',
     ], $overrides));
-}
-
-function stripeIntent(array $overrides = []): array
-{
-    return array_merge([
-        'id' => 'pi_test_123',
-        'object' => 'payment_intent',
-        'amount' => 212200,
-        'currency' => 'pkr',
-        'status' => 'succeeded',
-    ], $overrides);
 }
 
 // ---------------------------------------------------------------- COD
@@ -108,92 +96,6 @@ test('the cod gateway claims cod and cash, nothing else', function (): void {
         ->and($gateway->supportsMethod('cod'))->toBeTrue()
         ->and($gateway->supportsMethod('cash'))->toBeTrue()
         ->and($gateway->supportsMethod('card'))->toBeFalse();
-});
-
-// ---------------------------------------------------------------- Stripe
-
-test('stripe charge succeeds and returns the payment intent id', function (): void {
-    Http::fake([
-        'https://api.stripe.com/v1/payment_intents' => Http::response(stripeIntent(), 200),
-    ]);
-
-    $order = makeOrder();
-    $payment = makePayment($order, ['reference' => 'pi_test_123']);
-
-    $result = app(StripeGateway::class)->charge($order, $payment);
-
-    expect($result->isSucceeded())->toBeTrue()
-        ->and($result->reference)->toBe('pi_test_123')
-        ->and($result->raw['status'])->toBe('succeeded');
-
-    Http::assertSent(function ($request): bool {
-        return $request->url() === 'https://api.stripe.com/v1/payment_intents'
-            && $request->hasHeader('Idempotency-Key', 'pi_test_123')
-            && $request->data()['amount'] === 212200
-            && $request->data()['currency'] === 'pkr'
-            && $request->data()['metadata[order_number]'] !== null;
-    });
-});
-
-test('stripe charge that needs 3-D Secure returns requires_action with the client secret', function (): void {
-    Http::fake([
-        'https://api.stripe.com/v1/payment_intents' => Http::response(stripeIntent([
-            'status' => 'requires_action',
-            'client_secret' => 'pi_test_123_secret_abc',
-        ]), 200),
-    ]);
-
-    $order = makeOrder();
-    $result = app(StripeGateway::class)->charge($order, makePayment($order));
-
-    expect($result->status)->toBe('requires_action')
-        ->and($result->reference)->toBe('pi_test_123')
-        ->and($result->raw['client_secret'])->toBe('pi_test_123_secret_abc')
-        ->and($result->isSucceeded())->toBeFalse()
-        ->and($result->isFailed())->toBeFalse();
-});
-
-test('stripe charge failure surfaces the provider error message', function (): void {
-    Http::fake([
-        'https://api.stripe.com/v1/payment_intents' => Http::response([
-            'error' => ['message' => 'Your card was declined.'],
-        ], 402),
-    ]);
-
-    $order = makeOrder();
-    $result = app(StripeGateway::class)->charge($order, makePayment($order));
-
-    expect($result->isFailed())->toBeTrue()
-        ->and($result->message)->toBe('Your card was declined.');
-});
-
-test('stripe refund posts the intent and amount and returns refunded', function (): void {
-    Http::fake([
-        'https://api.stripe.com/v1/refunds' => Http::response(['id' => 're_test_1', 'status' => 'succeeded'], 200),
-    ]);
-
-    $payment = makePayment(makeOrder(), ['reference' => 'pi_test_123', 'status' => PaymentStatus::Paid]);
-
-    $result = app(StripeGateway::class)->refund($payment, 100000, 'Customer changed mind');
-
-    expect($result->status)->toBe('refunded')
-        ->and($result->reference)->toBe('re_test_1');
-
-    Http::assertSent(function ($request): bool {
-        return $request->url() === 'https://api.stripe.com/v1/refunds'
-            && $request->data()['payment_intent'] === 'pi_test_123'
-            && (int) $request->data()['amount'] === 100000;
-    });
-});
-
-test('stripe refund without a reference fails before any http call', function (): void {
-    Http::fake();
-
-    $result = app(StripeGateway::class)->refund(makePayment(makeOrder(), ['reference' => null]), 1000);
-
-    expect($result->isFailed())->toBeTrue()
-        ->and($result->message)->toContain('no Stripe reference');
-    Http::assertNothingSent();
 });
 
 // ---------------------------------------------------------------- JazzCash
@@ -275,6 +177,15 @@ test('easypaisa charge fails closed when the token cannot be fetched', function 
         ->and($result->message)->toContain('Could not start the Easypaisa payment');
 });
 
+test('easypaisa charge fails gracefully when the gateway is unreachable', function (): void {
+    Http::fake(fn () => throw new ConnectionException('cURL error 28: Connection timeout'));
+
+    $result = app(EasypaisaGateway::class)->charge(makeOrder(), makePayment(makeOrder(), ['method' => PaymentMethod::Easypaisa]));
+
+    expect($result->isFailed())->toBeTrue()
+        ->and($result->message)->toContain('Could not start the Easypaisa payment');
+});
+
 test('easypaisa refunds go through the merchant portal, not an api', function (): void {
     $payment = makePayment(makeOrder(), ['method' => PaymentMethod::Easypaisa, 'gateway' => 'easypaisa', 'reference' => 'EP-1']);
 
@@ -290,10 +201,8 @@ test('the factory resolves gateways by name and by payment method', function ():
     $factory = app(PaymentGatewayFactory::class);
 
     expect($factory->forGateway('cod'))->toBeInstanceOf(CashOnDeliveryGateway::class)
-        ->and($factory->forGateway('stripe'))->toBeInstanceOf(StripeGateway::class)
         ->and($factory->forGateway('jazzcash'))->toBeInstanceOf(JazzCashGateway::class)
         ->and($factory->forGateway('easypaisa'))->toBeInstanceOf(EasypaisaGateway::class)
-        ->and($factory->forMethod('card'))->toBeInstanceOf(StripeGateway::class)
         ->and($factory->forMethod('cash'))->toBeInstanceOf(CashOnDeliveryGateway::class)
         ->and($factory->forMethod('cod'))->toBeInstanceOf(CashOnDeliveryGateway::class)
         ->and($factory->forMethod('jazzcash'))->toBeInstanceOf(JazzCashGateway::class)

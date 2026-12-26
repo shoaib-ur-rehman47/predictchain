@@ -216,15 +216,15 @@ test('checkout creates a cash-on-delivery order with server-calculated totals', 
     expect(onlineCart()->isEmpty())->toBeTrue();
 });
 
-test('card checkout lands in pending_payment until the gateway confirms', function (): void {
-    $order = placeOnlineOrder(['payment_method' => 'card']);
+test('easypaisa checkout lands in pending_payment until the gateway confirms', function (): void {
+    $order = placeOnlineOrder(['payment_method' => 'easypaisa']);
 
     expect($order->status)->toBe(OrderStatus::PendingPayment);
 
     $this->assertDatabaseHas('payments', [
         'order_id' => $order->id,
-        'method' => 'card',
-        'gateway' => 'stripe',
+        'method' => 'easypaisa',
+        'gateway' => 'easypaisa',
         'status' => 'pending',
     ]);
 });

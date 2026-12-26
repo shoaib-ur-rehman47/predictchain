@@ -19,40 +19,7 @@
             <p class="font-display text-3xl tracking-wide sm:text-4xl">Order saved — payment still needed</p>
             <p class="mt-2 leading-relaxed">Order {{ $order->order_number }} is in, but the kitchen starts only once payment clears. Total: <strong><x-price :amount="$order->total_minor" /></strong>.</p>
 
-            @if ($paymentAction === 'requires_action' && $stripeClientSecret && $stripeKey)
-                <div class="mt-5 border border-gold/40 bg-surface p-4">
-                    <h2 class="font-display text-xl tracking-wide">Complete your card payment</h2>
-                    <p class="mt-1 text-sm">Enter your card below — it goes straight to Stripe, never to our servers.</p>
-                    <div id="card-element" class="input-hard mt-4 !py-3"></div>
-                    <p id="card-error" class="mt-2 hidden text-sm font-bold text-chilli-bright" role="alert"></p>
-                    <button type="button" id="confirm-card" class="btn btn-primary mt-4 w-full">Pay <x-price :amount="$order->total_minor" /></button>
-                </div>
-                @push('scripts')
-                <script src="https://js.stripe.com/v3"></script>
-                <script>
-                    const stripe = Stripe(@json($stripeKey));
-                    const elements = stripe.elements();
-                    const card = elements.create('card');
-                    card.mount('#card-element');
-                    document.getElementById('confirm-card').addEventListener('click', async () => {
-                        const btn = document.getElementById('confirm-card');
-                        btn.disabled = true;
-                        btn.textContent = 'Confirming…';
-                        const { error } = await stripe.confirmCardPayment(@json($stripeClientSecret), { payment_method: { card } });
-                        if (error) {
-                            document.getElementById('card-error').textContent = error.message;
-                            document.getElementById('card-error').classList.remove('hidden');
-                            btn.disabled = false;
-                            btn.textContent = 'Pay again';
-                        } else {
-                            window.location.reload();
-                        }
-                    });
-                </script>
-                @endpush
-            @else
                 <p class="mt-3 leading-relaxed">We will send your payment link by SMS to {{ $order->customer_phone }}. If nothing arrives in 10 minutes, call the branch with your order number.</p>
-            @endif
         </div>
     @else
         <div class="border border-gold/40 bg-surface p-6 shadow-xl">

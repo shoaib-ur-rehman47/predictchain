@@ -118,13 +118,12 @@
             <section class="card-hard mt-6 p-5">
                 <h2 class="font-display text-xl tracking-wide">Payment</h2>
                 <div class="mt-4 space-y-2" role="radiogroup" aria-label="Payment method">
-                    @foreach (config('payment.methods', ['cod', 'card', 'jazzcash', 'easypaisa']) as $method)
+                    @foreach (config('payment.methods', ['cod', 'jazzcash', 'easypaisa']) as $method)
                         <label class="flex min-h-11 cursor-pointer items-center gap-3 border border-gold/40 bg-surface px-3 py-2 has-[:checked]:bg-amber">
                             <input type="radio" name="payment_method" value="{{ $method }}" class="h-5 w-5 accent-amber" @checked(old('payment_method', 'cod') === $method) required>
                             <span class="text-sm font-extrabold tracking-wide uppercase">
                                 @switch($method)
                                     @case('cod') Cash on delivery @break
-                                    @case('card') Card (Stripe) @break
                                     @case('jazzcash') JazzCash @break
                                     @case('easypaisa') Easypaisa @break
                                     @default {{ $method }}

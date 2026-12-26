@@ -266,7 +266,7 @@ final class OrderService
     private function gatewayFor(PaymentMethod $method): string
     {
         return match ($method) {
-            PaymentMethod::Card => 'stripe',
+            PaymentMethod::Card => 'card',
             PaymentMethod::JazzCash => 'jazzcash',
             PaymentMethod::Easypaisa => 'easypaisa',
             PaymentMethod::CashOnDelivery => 'cod',

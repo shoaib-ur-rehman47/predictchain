@@ -46,7 +46,6 @@ final class SettingsManager extends Component
             'notify.order_email' => ['label' => 'Orders notification email', 'type' => 'text'],
         ],
         'payments' => [
-            'payment.stripe_secret' => ['label' => 'Stripe secret key', 'type' => 'secret'],
             'payment.jazzcash_password' => ['label' => 'JazzCash password', 'type' => 'secret'],
             'payment.easypaisa_hash_key' => ['label' => 'Easypaisa hash key', 'type' => 'secret'],
         ],
