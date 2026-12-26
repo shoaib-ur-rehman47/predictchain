@@ -8,6 +8,7 @@ use App\Contracts\PaymentGateway;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Support\Money;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -66,10 +67,16 @@ final class EasypaisaGateway implements PaymentGateway
     /** @return array{token: ?string, raw: array} */
     private function fetchToken(): array
     {
-        $response = Http::asJson()->post($this->baseUrl().'/api/v1/token', [
-            'storeId' => $this->storeId(),
-            'hash' => hash_hmac('sha256', $this->storeId(), $this->hashKey()),
-        ]);
+        try {
+            $response = Http::timeout(10)->asJson()->post($this->baseUrl().'/api/v1/token', [
+                'storeId' => $this->storeId(),
+                'hash' => hash_hmac('sha256', $this->storeId(), $this->hashKey()),
+            ]);
+        } catch (ConnectionException $e) {
+            Log::warning('Easypaisa token fetch unreachable', ['error' => $e->getMessage()]);
+
+            return ['token' => null, 'raw' => ['error' => 'connection_failed']];
+        }
 
         if (! $response->successful()) {
             Log::warning('Easypaisa token fetch failed', ['body' => $response->body()]);
@@ -88,7 +95,8 @@ final class EasypaisaGateway implements PaymentGateway
         }
 
         $reference = $payment->reference ?? 'EP-'.$order->order_number;
-        $response = Http::withToken($token['token'])->asJson()->post(
+        try {
+            $response = Http::timeout(10)->withToken($token['token'])->asJson()->post(
             $this->baseUrl().'/api/v1/initiate-transaction',
             [
                 'storeId' => $this->storeId(),
@@ -99,7 +107,12 @@ final class EasypaisaGateway implements PaymentGateway
                 'msisdn' => $order->customer_phone,
                 'returnUrl' => (string) $this->config('return_url'),
             ],
-        );
+            );
+        } catch (ConnectionException $e) {
+            Log::warning('Easypaisa initiate unreachable', ['order' => $order->order_number, 'error' => $e->getMessage()]);
+
+            return PaymentResult::failed('Easypaisa is unreachable right now. Please try another method.', ['error' => 'connection_failed']);
+        }
 
         if (! $response->successful()) {
             Log::warning('Easypaisa initiate failed', ['order' => $order->order_number, 'body' => $response->body()]);

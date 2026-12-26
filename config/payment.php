@@ -4,7 +4,6 @@ declare(strict_types=1);
 use App\Services\Payments\CashOnDeliveryGateway;
 use App\Services\Payments\EasypaisaGateway;
 use App\Services\Payments\JazzCashGateway;
-use App\Services\Payments\StripeGateway;
 
 return [
     'default_gateway' => env('PAYMENT_DEFAULT_GATEWAY', 'cod'),
@@ -13,14 +12,6 @@ return [
         'cod' => [
             'driver' => CashOnDeliveryGateway::class,
             'label' => 'Cash on Delivery',
-        ],
-        'stripe' => [
-            'driver' => StripeGateway::class,
-            'key' => env('STRIPE_KEY'),
-            'secret' => env('STRIPE_SECRET'),
-            'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
-            // Seconds of clock skew tolerated when verifying webhook signatures.
-            'webhook_tolerance_seconds' => (int) env('STRIPE_WEBHOOK_TOLERANCE_SECONDS', 300),
         ],
         'jazzcash' => [
             'driver' => JazzCashGateway::class,
@@ -46,5 +37,5 @@ return [
     ],
 
     // Methods a customer may pick at checkout (subset of gateways + cash/card at counter).
-    'methods' => ['cod', 'card', 'jazzcash', 'easypaisa'],
+    'methods' => ['cod', 'jazzcash', 'easypaisa'],
 ];

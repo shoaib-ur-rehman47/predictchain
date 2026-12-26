@@ -77,8 +77,6 @@ class OnlineOrderController extends Controller
         return view('online.confirmation', [
             'order' => $order->load(['items.addons', 'statusHistory', 'branch', 'payments']),
             'paymentAction' => session('payment_action'),
-            'stripeClientSecret' => session('stripe_client_secret'),
-            'stripeKey' => (string) config('payment.gateways.stripe.key'),
         ]);
     }
 
@@ -190,8 +188,7 @@ class OnlineOrderController extends Controller
 
     /**
      * Hands a non-COD order to its gateway. Redirect gateways
-     * (JazzCash/Easypaisa) send the browser away; Stripe returns a client
-     * secret for confirmation on the confirmation page. When a gateway
+     * (JazzCash/Easypaisa) send the browser away. When a gateway
      * driver class is not installed yet, the order stays pending_payment
      * and the confirmation page says so honestly instead of failing the
      * order — the branch follows up with a payment link.
@@ -200,7 +197,6 @@ class OnlineOrderController extends Controller
     {
         $payment = $order->payments()->latest()->firstOrFail();
         $gatewayKey = match ($payment->method->value) {
-            'card' => 'stripe',
             'jazzcash' => 'jazzcash',
             'easypaisa' => 'easypaisa',
             default => null,
@@ -235,13 +231,6 @@ class OnlineOrderController extends Controller
 
         if ($result->redirectUrl !== null) {
             return redirect()->away($result->redirectUrl);
-        }
-
-        if ($result->status === 'requires_action') {
-            $clientSecret = $result->raw['client_secret'] ?? $result->raw['clientSecret'] ?? null;
-            if (is_string($clientSecret)) {
-                session(['stripe_client_secret' => $clientSecret, 'payment_action' => 'requires_action']);
-            }
         }
 
         if ($result->isFailed()) {

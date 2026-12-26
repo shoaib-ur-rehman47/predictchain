@@ -28,7 +28,7 @@ Route::post('/table/{qr_token}/orders', [TableQrController::class, 'store'])
 
 // Payment webhooks (signature verified in the controller; no auth).
 Route::post('/webhooks/payments/{gateway}', [PaymentWebhookController::class, 'handle'])
-    ->whereIn('gateway', ['stripe', 'jazzcash', 'easypaisa'])
+    ->whereIn('gateway', ['jazzcash', 'easypaisa'])
     ->middleware('throttle:120,1')
     ->name('payments.webhook');
 
