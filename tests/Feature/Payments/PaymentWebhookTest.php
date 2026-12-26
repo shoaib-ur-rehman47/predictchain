@@ -2,9 +2,7 @@
 
 declare(strict_types=1);
 
-
 describe('payment webhooks', function (): void {
-
     it('rejects a JazzCash callback with a bad secure hash', function (): void {
         config([
             'payment.gateways.jazzcash.merchant_id' => 'M1',
