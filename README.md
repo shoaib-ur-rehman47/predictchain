@@ -20,7 +20,7 @@ PHP 8.4, Livewire 4, Tailwind CSS 4, MySQL 8** (SQLite for tests).
 | Kitchen display | `OrderStatusChanged` broadcast over Reverb, `Order::open()` queue |
 | Admin panel | `/admin` — `routes/admin.php`, `app/Livewire/Admin/*` |
 | Salesperson panel | `/sales` — own orders, phone orders, shifts, commission |
-| Payments | `App\Contracts\PaymentGateway` — COD, JazzCash, Easypaisa (see below) |
+| Payments | `App\Contracts\PaymentGateway` — Cash on Delivery (COD), JazzCash, and Easypaisa (see below) |
 | Image Studio | `app/Services/Images/ImageStudioService.php` + `App\Contracts\ImageGenerator` (OpenAI / Stability / Replicate / Fake) |
 | Money | Integer minor units (PKR paisa) everywhere — never floats in a total |
 | Tests | `tests/` — Pest, see [Testing](#testing) |
@@ -78,7 +78,7 @@ Open http://localhost:8000.
 > **Verification status:** verified live in this VM on 2026-12-07 — PHP
 > 8.4.28 + Composer 2.11.2 installed, `composer install` clean (152
 > packages), `migrate --seed` clean, Pest 247/247, Pint 233 files, `npm
-> run build` passes. See [`COMPATIBILITY.md`](COMPATIBILITY.md) for the
+> run build` passes. See [ `COMPATIBILITY.md` ](COMPATIBILITY.md) for the
 > full record. (PHP 8.4.28 is one patch newer than the locked 8.4.27.)
 
 ## Demo logins (seeded — change before going live)
@@ -118,7 +118,7 @@ Full list — see [`.env.example`](.env.example) for the annotated copy.
 | `BROADCAST_CONNECTION` | reverb | |
 | `REVERB_APP_ID` / `REVERB_APP_KEY` / `REVERB_APP_SECRET` / `REVERB_HOST` / `REVERB_PORT` / `REVERB_SCHEME` | predictchain / predictchain-key / predictchain-secret / 127.0.0.1 / 8080 / http | Rotate before going live |
 | `MAIL_MAILER` / `MAIL_HOST` / `MAIL_PORT` / `MAIL_FROM_ADDRESS` | log | Set a real mailer for order emails |
-| `PAYMENT_DEFAULT_GATEWAY` | cod | |
+| `PAYMENT_DEFAULT_GATEWAY` | cod | Supported values: `cod`, `jazzcash`, `easypaisa` |
 | `JAZZCASH_MERCHANT_ID` / `JAZZCASH_PASSWORD` / `JAZZCASH_INTEGRITY_SALT` / `JAZZCASH_RETURN_URL` | — | JazzCash |
 | `EASYPAISA_STORE_ID` / `EASYPAISA_HASH_KEY` / `EASYPAISA_RETURN_URL` | — | Easypaisa |
 | `IMAGE_GENERATOR_DRIVER` | fake | `openai` / `stability` / `replicate` / `fake` |
@@ -222,7 +222,7 @@ entry; `OrderManager` now routes status changes through
 Contributions are welcome — bug fixes, tests, docs and features.
 
 1. **Fork** the repo and clone your fork:
-   `git clone https://github.com/<your-username>/predictchain.git`
+   `git clone https://github.com/shoaib-ur-rehman47/predictchain.git`
 2. **Branch** from `main` with a descriptive name:
    `git switch -c fix/short-description` (or `feature/...`, `docs/...`).
 3. **Set up** following [Setup](#setup-local-development) above. SQLite is
