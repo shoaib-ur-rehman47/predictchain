@@ -82,6 +82,10 @@ final class BranchManager extends Component
             'branchForm.city' => ['required', 'string', 'max:80'],
             'branchForm.latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'branchForm.longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'branchForm.is_active' => ['boolean'],
+            'branchForm.accepts_delivery' => ['boolean'],
+            'branchForm.accepts_pickup' => ['boolean'],
+            'branchForm.accepts_dine_in' => ['boolean'],
             'branchForm.tax_percent' => ['integer', 'min:0', 'max:100'],
             'branchForm.service_charge_percent' => ['integer', 'min:0', 'max:100'],
         ])['branchForm'];
@@ -137,6 +141,7 @@ final class BranchManager extends Component
             'zoneForm.polygon' => ['nullable', 'string'],
             'zoneForm.fee' => ['required', 'numeric', 'min:0'],
             'zoneForm.minimum_order' => ['required', 'numeric', 'min:0'],
+            'zoneForm.is_active' => ['boolean'],
         ])['zoneForm'];
 
         $polygon = null;
