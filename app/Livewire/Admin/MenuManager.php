@@ -234,12 +234,6 @@ final class MenuManager extends Component
         $this->notice = "Deleted “{$item->name}”.";
     }
 
-    public function moveItem(int $id, int $direction): void
-    {
-        $item = Item::findOrFail($id);
-        Gate::authorize('update', $item);
-        $item->update(['sort_order' => max(0, $item->sort_order + $direction)]);
-    }
 
     // ---- Categories ------------------------------------------------------
 

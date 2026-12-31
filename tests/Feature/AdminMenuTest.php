@@ -162,17 +162,6 @@ test('deleting an item soft-deletes it and audits the deletion', function (): vo
     ]);
 });
 
-test('moving an item changes its sort order but never below zero', function (): void {
-    actingAdmin();
-    $item = makeItem(['sort_order' => 0]);
-
-    $test = Livewire::test(MenuManager::class)->call('moveItem', $item->id, -5);
-    expect($item->fresh()->sort_order)->toBe(0);
-
-    $test->call('moveItem', $item->id, 2);
-    expect($item->fresh()->sort_order)->toBe(2);
-});
-
 test('editItem loads the form in rupees, including cost price for admin', function (): void {
     actingAdmin();
     $item = makeItem(['base_price_minor' => 85000, 'cost_price_minor' => 42000]);

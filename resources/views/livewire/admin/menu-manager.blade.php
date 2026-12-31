@@ -71,8 +71,6 @@
                                     </button>
                                 </td>
                                 <td class="px-3 py-2 text-right">
-                                    <button wire:click="moveItem({{ $item->id }}, -1)" class="chip" aria-label="Move {{ $item->name }} up">↑</button>
-                                    <button wire:click="moveItem({{ $item->id }}, 1)" class="chip" aria-label="Move {{ $item->name }} down">↓</button>
                                     <button wire:click="editItem({{ $item->id }})" class="chip">Edit</button>
                                     <button wire:click="deleteItem({{ $item->id }})" wire:confirm="Delete {{ $item->name }}? This soft-deletes it." class="chip border-predictchain-red! text-predictchain-red!">Delete</button>
                                 </td>
