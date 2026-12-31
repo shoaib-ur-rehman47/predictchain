@@ -1,4 +1,4 @@
-<div>
+<div x-data x-on:scroll-to-edit-form.window="document.getElementById($event.detail.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById($event.detail.focus)?.focus({ preventScroll: true })">
     <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
             <h1 class="font-display text-4xl uppercase leading-none">Menu manager</h1>
@@ -85,7 +85,7 @@
                 <div class="px-3 py-3">{{ $items->links() }}</div>
             </section>
 
-            <section class="card-hard p-4 lg:col-span-2" aria-label="Item form">
+            <section id="item-edit-form" class="card-hard scroll-mt-24 p-4 lg:col-span-2" aria-label="Item form">
                 <h2 class="font-display text-xl uppercase">{{ $editingItemId ? 'Edit item' : 'New item' }}</h2>
                 <form wire:submit="saveItem" class="mt-3 space-y-3">
                     <div>

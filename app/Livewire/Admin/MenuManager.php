@@ -126,6 +126,7 @@ final class MenuManager extends Component
             ?: [['name' => '', 'price' => '']];
         $this->selectedAddonGroups = $item->addonGroups->pluck('id')->all();
         $this->itemPhoto = null;
+        $this->dispatch('scroll-to-edit-form', id: 'item-edit-form', focus: 'item-name');
     }
 
     public function saveItem(): void
