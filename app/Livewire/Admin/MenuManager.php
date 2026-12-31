@@ -234,7 +234,6 @@ final class MenuManager extends Component
         $this->notice = "Deleted “{$item->name}”.";
     }
 
-
     // ---- Categories ------------------------------------------------------
 
     public function editCategory(int $id): void
