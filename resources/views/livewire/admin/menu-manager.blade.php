@@ -85,7 +85,7 @@
                 <div class="px-3 py-3">{{ $items->links() }}</div>
             </section>
 
-            <section class="card-hard p-4 lg:col-span-2" aria-label="Item form">
+            <section id="item-edit-form" wire:key="item-form-{{ $editingItemId ?? 'new' }}" class="card-hard scroll-mt-24 p-4 lg:col-span-2" aria-label="Item form">
                 <h2 class="font-display text-xl uppercase">{{ $editingItemId ? 'Edit item' : 'New item' }}</h2>
                 <form wire:submit="saveItem" class="mt-3 space-y-3">
                     <div>

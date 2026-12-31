@@ -9,7 +9,7 @@
 
     <div class="mb-4 flex flex-wrap gap-2">
         @foreach ($branches as $b)
-            <button wire:click="selectBranch({{ $b->id }})" class="chip {{ $branchId === $b->id ? 'is-active' : '' }}" aria-pressed="{{ $branchId === $b->id ? 'true' : 'false' }}">
+            <button wire:click="selectBranch({{ $b->id }}, true)" class="chip {{ $branchId === $b->id ? 'is-active' : '' }}" aria-pressed="{{ $branchId === $b->id ? 'true' : 'false' }}">
                 {{ $b->name }} @if(!$b->is_active)· closed @endif
             </button>
         @endforeach
@@ -17,7 +17,7 @@
 
     @if ($branch)
         <div class="grid gap-4 lg:grid-cols-2">
-            <section class="card-hard p-4" aria-label="Branch details">
+            <section id="branch-edit-form" wire:key="branch-form-{{ $branchId ?? 'none' }}" class="card-hard scroll-mt-24 p-4" aria-label="Branch details">
                 <h2 class="font-display text-xl uppercase">{{ $branch->name }}</h2>
                 <p class="text-sm font-semibold text-predictchain-charcoal/70">
                     @if ($branch->isOpenNow())<span class="chip is-active">Open now</span>@else<span class="chip !border-predictchain-red !text-predictchain-red">Closed now</span>@endif

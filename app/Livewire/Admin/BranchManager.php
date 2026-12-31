@@ -45,7 +45,7 @@ final class BranchManager extends Component
         }
     }
 
-    public function selectBranch(int $id): void
+    public function selectBranch(int $id, bool $scroll = false): void
     {
         $branch = Branch::with(['openingHours', 'deliveryZones', 'holidays'])->findOrFail($id);
         Gate::authorize('view', $branch);
@@ -69,6 +69,9 @@ final class BranchManager extends Component
         $this->zoneForm = ['name' => '', 'radius_km' => '', 'polygon' => '', 'fee' => '150', 'minimum_order' => '500', 'is_active' => true];
         $this->editingZoneId = null;
         $this->holidayForm = ['date' => '', 'reason' => ''];
+        if ($scroll) {
+            $this->dispatch('scroll-to-edit-form', id: 'branch-edit-form', focus: 'br-name');
+        }
     }
 
     public function saveBranch(): void
