@@ -1,4 +1,4 @@
-<div x-data x-on:scroll-to-edit-form.window="document.getElementById($event.detail.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById($event.detail.focus)?.focus({ preventScroll: true })">
+<div>
     <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
             <h1 class="font-display text-4xl uppercase leading-none">Menu manager</h1>

@@ -1,4 +1,4 @@
-<div x-data x-on:scroll-to-edit-form.window="document.getElementById($event.detail.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById($event.detail.focus)?.focus({ preventScroll: true })">
+<div>
     <div class="mb-5">
         <h1 class="font-display text-4xl uppercase leading-none">Branches & delivery zones</h1>
         <p class="mt-1 text-sm font-semibold text-predictchain-charcoal/70">Hours, holidays, delivery radius or polygon, fees, minimum order.</p>

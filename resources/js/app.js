@@ -77,3 +77,18 @@ window.predictchainNav = () => ({
     toggle() { this.open = !this.open; },
     close() { this.open = false; },
 });
+
+/**
+ * Admin edit forms: Livewire dispatches `scroll-to-edit-form` after loading
+ * a record into its form (item edit, branch select). Glide to the form and
+ * focus its first field so the loaded values are what the admin sees.
+ */
+window.addEventListener('scroll-to-edit-form', (event) => {
+    const detail = event.detail ?? {};
+    const form = detail.id ? document.getElementById(detail.id) : null;
+    if (!form) return;
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (detail.focus) {
+        document.getElementById(detail.focus)?.focus({ preventScroll: true });
+    }
+});
