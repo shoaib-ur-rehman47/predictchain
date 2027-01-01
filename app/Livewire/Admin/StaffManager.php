@@ -44,6 +44,12 @@ final class StaffManager extends Component
         $this->resetForm();
     }
 
+    public function newStaff(): void
+    {
+        $this->resetForm();
+        $this->dispatch('scroll-to-edit-form', id: 'staff-edit-form', focus: 'staff-name');
+    }
+
     public function resetForm(): void
     {
         $this->editingUserId = null;
@@ -60,6 +66,7 @@ final class StaffManager extends Component
             'password' => '', 'role' => $user->role, 'branch_id' => $user->branch_id,
             'pin' => '', 'commission_rate' => (string) $user->commission_rate, 'is_active' => $user->is_active,
         ];
+        $this->dispatch('scroll-to-edit-form', id: 'staff-edit-form', focus: 'staff-name');
     }
 
     public function saveUser(ActivityLogService $logs): void
@@ -72,6 +79,7 @@ final class StaffManager extends Component
             'form.branch_id' => ['nullable', 'exists:branches,id'],
             'form.pin' => ['nullable', 'string', 'size:4'],
             'form.commission_rate' => ['nullable', 'numeric', 'min:0', 'max:50'],
+            'form.is_active' => ['boolean'],
         ];
         if ($this->editingUserId === null) {
             $rules['form.password'] = ['required', 'string', 'min:8'];

@@ -13,7 +13,7 @@
             <option value="">All roles</option>
             @foreach (['admin','sales','kitchen','rider'] as $role)<option value="{{ $role }}">{{ $role }}</option>@endforeach
         </select>
-        <button wire:click="resetForm" class="btn btn-primary">+ New staff member</button>
+        <button wire:click="newStaff" class="btn btn-primary">+ New staff member</button>
     </div>
 
     <div class="grid gap-4 lg:grid-cols-5">
@@ -50,7 +50,7 @@
         </section>
 
         <div class="space-y-4 lg:col-span-2">
-            <section class="card-hard p-4" aria-label="Staff form">
+            <section id="staff-edit-form" wire:key="staff-form-{{ $editingUserId ?? 'new' }}" class="card-hard scroll-mt-24 p-4" aria-label="Staff form">
                 <h2 class="font-display text-xl uppercase">{{ $editingUserId ? 'Edit staff' : 'New staff member' }}</h2>
                 <form wire:submit="saveUser" class="mt-3 space-y-3">
                     <div><label class="label-hard" for="staff-name">Name</label><input id="staff-name" wire:model="form.name" class="input-hard" required></div>
