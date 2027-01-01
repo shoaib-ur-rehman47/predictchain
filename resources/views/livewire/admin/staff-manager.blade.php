@@ -13,44 +13,40 @@
             <option value="">All roles</option>
             @foreach (['admin','sales','kitchen','rider'] as $role)<option value="{{ $role }}">{{ $role }}</option>@endforeach
         </select>
-        <button wire:click="resetForm" class="btn btn-primary">+ New staff member</button>
+        <button wire:click="newStaff" class="btn btn-primary">+ New staff member</button>
     </div>
 
     <div class="grid gap-4 lg:grid-cols-5">
-        <section class="card-hard overflow-x-auto p-0 lg:col-span-3" aria-label="Staff table">
-            <table class="w-full min-w-[520px] text-left text-sm">
-                <thead>
-                    <tr class="border-b-[3px] border-predictchain-charcoal bg-predictchain-mustard">
-                        <th class="px-3 py-2">Person</th>
-                        <th class="px-3 py-2">Role / Branch</th>
-                        <th class="px-3 py-2">Sales orders</th>
-                        <th class="px-3 py-2">Status</th>
-                        <th class="px-3 py-2 text-right">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($staff as $person)
-                        <tr class="border-b border-predictchain-charcoal/10">
-                            <td class="px-3 py-2 font-bold">{{ $person->name }}<span class="block text-xs font-medium text-predictchain-charcoal/60">{{ $person->email }} · {{ $person->phone }}</span></td>
-                            <td class="px-3 py-2"><span class="chip">{{ $person->role }}</span><span class="block text-xs text-predictchain-charcoal/60">{{ $person->branch?->name ?? 'All branches' }} · {{ $person->commission_rate }}% commission</span></td>
-                            <td class="px-3 py-2">{{ $person->sales_orders_count }}</td>
-                            <td class="px-3 py-2">@if ($person->is_active)<span class="chip is-active">Active</span>@else<span class="chip !border-predictchain-red !text-predictchain-red">Disabled</span>@endif</td>
-                            <td class="px-3 py-2 text-right">
-                                <button wire:click="editUser({{ $person->id }})" class="chip">Edit</button>
-                                <button wire:click="showActivity({{ $person->id }})" class="chip">Activity</button>
-                                <button wire:click="toggleActive({{ $person->id }})" wire:confirm="Change active status for {{ $person->name }}?" class="chip">{{ $person->is_active ? 'Disable' : 'Enable' }}</button>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="5" class="px-3 py-8 text-center font-semibold">No staff match.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-            <div class="px-3 py-3">{{ $staff->links() }}</div>
+        <section class="lg:col-span-3" aria-label="Staff list">
+            <div class="grid gap-3 sm:grid-cols-2">
+                @forelse ($staff as $person)
+                    <article class="card-hard p-4" wire:key="staff-card-{{ $person->id }}">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <h2 class="truncate font-display text-lg uppercase">{{ $person->name }}</h2>
+                                <p class="break-all text-xs font-medium text-predictchain-charcoal/60">{{ $person->email }}@if ($person->phone) · {{ $person->phone }}@endif</p>
+                            </div>
+                            @if ($person->is_active)<span class="chip is-active">Active</span>@else<span class="chip !border-predictchain-red !text-predictchain-red">Disabled</span>@endif
+                        </div>
+                        <div class="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                            <span class="chip">{{ $person->role }}</span>
+                            <span class="text-xs font-semibold text-predictchain-charcoal/60">{{ $person->branch?->name ?? 'All branches' }} · {{ $person->commission_rate }}% commission · {{ $person->sales_orders_count }} sales orders</span>
+                        </div>
+                        <div class="mt-4 flex flex-wrap gap-2">
+                            <button wire:click="editUser({{ $person->id }})" class="chip">Edit</button>
+                            <button wire:click="showActivity({{ $person->id }})" class="chip">Activity</button>
+                            <button wire:click="toggleActive({{ $person->id }})" wire:confirm="Change active status for {{ $person->name }}?" class="chip">{{ $person->is_active ? 'Disable' : 'Enable' }}</button>
+                        </div>
+                    </article>
+                @empty
+                    <p class="card-hard p-6 font-semibold sm:col-span-2">No staff match.</p>
+                @endforelse
+            </div>
+            <div class="px-1 py-3">{{ $staff->links() }}</div>
         </section>
 
         <div class="space-y-4 lg:col-span-2">
-            <section class="card-hard p-4" aria-label="Staff form">
+            <section id="staff-edit-form" wire:key="staff-form-{{ $editingUserId ?? 'new' }}" class="card-hard scroll-mt-24 p-4" aria-label="Staff form">
                 <h2 class="font-display text-xl uppercase">{{ $editingUserId ? 'Edit staff' : 'New staff member' }}</h2>
                 <form wire:submit="saveUser" class="mt-3 space-y-3">
                     <div><label class="label-hard" for="staff-name">Name</label><input id="staff-name" wire:model="form.name" class="input-hard" required></div>
@@ -100,7 +96,7 @@
             </section>
 
             @if ($activityUser)
-                <section class="card-hard p-4" aria-label="Activity log">
+                <section id="staff-activity" wire:key="staff-activity-{{ $activityUser->id }}" class="card-hard scroll-mt-24 p-4" aria-label="Activity log">
                     <h2 class="font-display text-xl uppercase">Activity — {{ $activityUser->name }}</h2>
                     @forelse ($activity as $entry)
                         <p class="border-b border-predictchain-charcoal/10 py-1.5 text-sm">

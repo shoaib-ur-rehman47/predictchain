@@ -85,9 +85,12 @@ window.predictchainNav = () => ({
  */
 window.addEventListener('scroll-to-edit-form', (event) => {
     const detail = event.detail ?? {};
-    const form = detail.id ? document.getElementById(detail.id) : null;
-    if (!form) return;
-    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const scroll = () => document.getElementById(detail.id)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!detail.id) return;
+    // The target may be a panel this same click just rendered.
+    if (document.getElementById(detail.id)) scroll();
+    else setTimeout(scroll, 80);
     if (detail.focus) {
         document.getElementById(detail.focus)?.focus({ preventScroll: true });
     }
