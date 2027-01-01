@@ -146,6 +146,7 @@ final class StaffManager extends Component
     public function showActivity(int $id): void
     {
         $this->activityUserId = $id;
+        $this->dispatch('scroll-to-edit-form', id: 'staff-activity');
     }
 
     public function render()

@@ -100,7 +100,7 @@
             </section>
 
             @if ($activityUser)
-                <section class="card-hard p-4" aria-label="Activity log">
+                <section id="staff-activity" wire:key="staff-activity-{{ $activityUser->id }}" class="card-hard scroll-mt-24 p-4" aria-label="Activity log">
                     <h2 class="font-display text-xl uppercase">Activity — {{ $activityUser->name }}</h2>
                     @forelse ($activity as $entry)
                         <p class="border-b border-predictchain-charcoal/10 py-1.5 text-sm">
