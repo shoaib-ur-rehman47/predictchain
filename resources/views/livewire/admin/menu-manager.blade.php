@@ -43,44 +43,44 @@
         </div>
 
         <div class="grid gap-4 lg:grid-cols-5">
-            <section class="card-hard overflow-x-auto p-0 lg:col-span-3" aria-label="Items table">
-                <table class="w-full min-w-140 text-left text-sm">
-                    <thead>
-                        <tr class="border-b-[3px] border-predictchain-charcoal bg-predictchain-mustard">
-                            <th class="px-3 py-2"><button wire:click="sort('name')" class="font-extrabold uppercase">Item</button></th>
-                            <th class="px-3 py-2">Category</th>
-                            <th class="px-3 py-2"><button wire:click="sort('base_price_minor')" class="font-extrabold uppercase">Price</button></th>
-                            @if ($canSeeCost)<th class="px-3 py-2">Cost</th>@endif
-                            <th class="px-3 py-2">Status</th>
-                            <th class="px-3 py-2 text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($items as $item)
-                            <tr class="border-b border-predictchain-charcoal/10">
-                                <td class="px-3 py-2 font-bold">{{ $item->name }}
+            <section class="lg:col-span-3" aria-label="Items list">
+                <div class="mb-3 flex flex-wrap items-center gap-2 text-sm">
+                    <span class="font-bold">Sort:</span>
+                    <button wire:click="sort('name')" class="chip">Name</button>
+                    <button wire:click="sort('base_price_minor')" class="chip">Price</button>
+                </div>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    @forelse ($items as $item)
+                        <article class="card-hard p-4" wire:key="item-card-{{ $item->id }}">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <h2 class="font-display text-lg uppercase">{{ $item->name }}</h2>
+                                    <p class="text-xs font-semibold text-predictchain-charcoal/60">{{ $item->category?->name }}</p>
+                                </div>
+                                <button wire:click="toggleAvailability({{ $item->id }})" class="chip {{ $item->is_available ? 'is-active' : '' }}" aria-pressed="{{ $item->is_available ? 'true' : 'false' }}">
+                                    {{ $item->is_available ? 'Available' : 'Off menu' }}
+                                </button>
+                            </div>
+                            @if ($item->is_featured || $item->is_spicy)
+                                <p class="mt-2 flex flex-wrap gap-2">
                                     @if ($item->is_featured)<span class="sticker px-1.5! py-0! text-[10px]!">Featured</span>@endif
                                     @if ($item->is_spicy)<span class="font-extrabold text-predictchain-chilli">SPICY</span>@endif
-                                </td>
-                                <td class="px-3 py-2">{{ $item->category?->name }}</td>
-                                <td class="px-3 py-2 font-display">{{ money($item->base_price_minor) }}</td>
-                                @if ($canSeeCost)<td class="px-3 py-2">{{ $item->cost_price_minor !== null ? money($item->cost_price_minor) : '—' }}</td>@endif
-                                <td class="px-3 py-2">
-                                    <button wire:click="toggleAvailability({{ $item->id }})" class="chip {{ $item->is_available ? 'is-active' : '' }}" aria-pressed="{{ $item->is_available ? 'true' : 'false' }}">
-                                        {{ $item->is_available ? 'Available' : 'Off menu' }}
-                                    </button>
-                                </td>
-                                <td class="px-3 py-2 text-right">
-                                    <button wire:click="editItem({{ $item->id }})" class="chip">Edit</button>
-                                    <button wire:click="deleteItem({{ $item->id }})" wire:confirm="Delete {{ $item->name }}? This soft-deletes it." class="chip border-predictchain-red! text-predictchain-red!">Delete</button>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="6" class="px-3 py-8 text-center font-semibold">No items match. Try a different search, or add the first one.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
-                <div class="px-3 py-3">{{ $items->links() }}</div>
+                                </p>
+                            @endif
+                            <p class="mt-3 text-sm">
+                                <span class="font-display text-base">{{ money($item->base_price_minor) }}</span>
+                                @if ($canSeeCost)<span class="font-semibold text-predictchain-charcoal/60">· Cost {{ $item->cost_price_minor !== null ? money($item->cost_price_minor) : '—' }}</span>@endif
+                            </p>
+                            <div class="mt-4 flex flex-wrap gap-2">
+                                <button wire:click="editItem({{ $item->id }})" class="chip">Edit</button>
+                                <button wire:click="deleteItem({{ $item->id }})" wire:confirm="Delete {{ $item->name }}? This soft-deletes it." class="chip border-predictchain-red! text-predictchain-red!">Delete</button>
+                            </div>
+                        </article>
+                    @empty
+                        <p class="card-hard p-6 text-center font-semibold sm:col-span-2">No items match. Try a different search, or add the first one.</p>
+                    @endforelse
+                </div>
+                <div class="px-1 py-3">{{ $items->links() }}</div>
             </section>
 
             <section id="item-edit-form" wire:key="item-form-{{ $editingItemId ?? 'new' }}" class="card-hard scroll-mt-24 p-4 lg:col-span-2" aria-label="Item form">
